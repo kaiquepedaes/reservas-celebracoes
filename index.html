@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Escala de Celebrações — Agendamento de Vagas</title>
+  <meta name="description" content="Reserve sua vaga nas próximas celebrações religiosas de forma simples e rápida, sem login ou senha." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #FAF9F7;
+      --surface: #FFFFFF;
+      --surface-muted: #F2F0EB;
+      --border: #E4E2DC;
+      --ink: #1C2421;
+      --ink-secondary: #59635E;
+      --accent: #1B4D3E;
+      --accent-hover: #143B2F;
+      --accent-soft: #E9F1EE;
+      --warn: #8C5E14;
+      --warn-soft: #FAF3E4;
+      --danger: #9F2D2D;
+      --danger-soft: #FAEAEA;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--canvas);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3 {
+      font-family: 'Fraunces', Georgia, serif;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(250, 249, 247, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      font-family: 'Fraunces', Georgia, serif;
+      font-weight: 600;
+      font-size: 1.15rem;
+      color: var(--ink);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    nav { display: flex; gap: 6px; }
+    .nav-btn {
+      background: transparent;
+      border: 0;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .nav-btn.active {
+      background: var(--surface-muted);
+      color: var(--ink);
+      font-weight: 600;
+    }
+    main {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+    .hero { margin-bottom: 28px; max-width: 680px; }
+    .hero h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); line-height: 1.15; margin-bottom: 10px; }
+    .hero p { color: var(--ink-secondary); margin: 0; font-size: 1rem; }
+    .notice {
+      background: var(--warn-soft);
+      border: 1px solid #EBD7AA;
+      color: #6E470D;
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      margin-bottom: 24px;
+      font-size: 0.92rem;
+    }
+    .alert {
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 0.92rem;
+      border: 1px solid transparent;
+    }
+    .alert-error { background: var(--danger-soft); color: var(--danger); border-color: #EBC4C4; }
+    .alert-ok { background: var(--accent-soft); color: var(--accent); border-color: #BDD3CA; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .card-full { background: var(--surface-muted); opacity: 0.88; }
+    .card-meta {
+      font-size: 0.85rem;
+      color: var(--ink-secondary);
+      margin-bottom: 4px;
+    }
+    .card-time {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.65rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+    .card-desc {
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+      margin-top: 6px;
+    }
+    .seats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 10px 0 8px;
+    }
+    .seat {
+      height: 8px;
+      border-radius: 4px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+    }
+    .seat.filled { background: var(--accent); border-color: var(--accent); }
+    .seat.full { background: var(--danger); border-color: var(--danger); }
+    .status-text { font-size: 0.86rem; font-weight: 600; }
+    .status-ok { color: var(--accent); }
+    .status-warn { color: var(--warn); }
+    .status-full { color: var(--danger); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font: inherit;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: #FFFFFF; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:disabled { background: var(--border); color: var(--ink-secondary); cursor: not-allowed; }
+    .btn-outline { background: var(--surface); border-color: var(--border); color: var(--ink); }
+    .btn-outline:hover { background: var(--surface-muted); }
+    .btn-danger { background: var(--surface); border-color: #E5B9B9; color: var(--danger); width: auto; min-height: 36px; padding: 6px 12px; font-size: 0.84rem; }
+    .btn-sm { width: auto; min-height: 36px; padding: 6px 12px; font-size: 0.84rem; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      max-width: 560px;
+    }
+    .panel-wide { max-width: 100%; margin-bottom: 20px; }
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+    input, textarea, select {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #CFCBC2;
+      background: #FFFFFF;
+      font: inherit;
+      font-size: 0.95rem;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+    input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { font-size: 0.8rem; color: var(--ink-secondary); font-weight: 600; }
+    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .hidden { display: none !important; }
+    .divider { height: 1px; background: var(--border); margin: 20px 0; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 20px;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--ink-secondary);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a class="brand" href="#reservar" onclick="mostrarAba('publica'); return false;">Escala de Celebrações</a>
+      <nav>
+        <button id="tab-publica" class="nav-btn active" onclick="mostrarAba('publica')">Reservar vaga</button>
+        <button id="tab-admin" class="nav-btn" onclick="mostrarAba('admin')">Coordenação</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div id="config-warning" class="notice hidden">
+      <strong>Configuração pendente:</strong> Abra este arquivo <code>index.html</code> e substitua o valor de
+      <code>APPS_SCRIPT_URL</code> pela URL do seu Google Apps Script terminada em <code>/exec</code>.
+    </div>
+
+    <div id="global-alert"></div>
+
+    <!-- ÁREA PÚBLICA -->
+    <section id="view-publica">
+      <div class="hero">
+        <h1>Reserve sua vaga na próxima celebração</h1>
+        <p>Cada celebração possui exatamente 4 vagas. As funções são distribuídas depois pela Coordenação — basta escolher a data, o horário e informar seu nome e WhatsApp. Limite de 1 celebração por dia litúrgico (sábado 19h é missa dominical e compartilha a liturgia de domingo).</p>
+      </div>
+
+      <div id="booking-panel" class="panel hidden" style="margin-bottom:24px;">
+        <h2 style="font-size:1.4rem; margin-bottom:4px;">Confirmar reserva</h2>
+        <p id="booking-target" style="color:var(--ink-secondary); margin:0 0 18px; font-size:0.92rem;"></p>
+        <form onsubmit="enviarReserva(event)">
+          <label for="input-nome">Nome completo</label>
+          <input id="input-nome" type="text" required placeholder="Ex.: Maria Aparecida da Silva" autocomplete="name" />
+          <label for="input-telefone">Telefone / WhatsApp com DDD</label>
+          <input id="input-telefone" type="tel" required placeholder="(11) 99999-9999" oninput="aplicarMascara(this)" autocomplete="tel" />
+          <div class="row-actions" style="flex-direction:column;">
+            <button id="btn-confirmar" class="btn btn-primary" type="submit">Confirmar minha vaga</button>
+            <button class="btn btn-outline" type="button" onclick="fecharFormulario()">Voltar para a lista</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="success-panel" class="panel hidden" style="margin-bottom:24px;">
+        <h2 style="font-size:1.4rem; color:var(--accent); margin-bottom:8px;">Reserva confirmada</h2>
+        <p id="success-details" style="margin:0 0 16px; color:var(--ink);"></p>
+        <p style="margin:0 0 18px; font-size:0.88rem; color:var(--ink-secondary);">
+          As funções da celebração serão organizadas pela Coordenação. Em caso de imprevisto, avise a Coordenação para liberar sua vaga.
+        </p>
+        <button class="btn btn-primary" type="button" onclick="concluirSucesso()">Ver outras celebrações</button>
+      </div>
+
+      <div id="liturgy-legend" style="display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; padding:10px 0; margin-bottom:16px; border-top:1px solid var(--line); border-bottom:1px solid var(--line); font-size:0.78rem; color:var(--ink-secondary);">
+        <strong style="color:var(--ink);">Cores por dia litúrgico (1 reserva por cor):</strong>
+        <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px; height:10px; border-radius:2px; background:#3b82f6; display:inline-block;"></span>Segunda</span>
+        <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px; height:10px; border-radius:2px; background:#10b981; display:inline-block;"></span>Terça</span>
+        <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px; height:10px; border-radius:2px; background:#d97706; display:inline-block;"></span>Quarta</span>
+        <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px; height:10px; border-radius:2px; background:#7c3aed; display:inline-block;"></span>Quinta</span>
+        <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px; height:10px; border-radius:2px; background:#e11d48; display:inline-block;"></span>Sexta</span>
+        <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px; height:10px; border-radius:2px; background:#0891b2; display:inline-block;"></span>Sábado (06h30)</span>
+        <span style="display:inline-flex; align-items:center; gap:5px;"><span style="width:10px; height:10px; border-radius:2px; background:#ea580c; display:inline-block;"></span>Dominical (Sáb 19h e Dom)</span>
+      </div>
+
+      <div id="public-list" class="grid">
+        <p style="color:var(--ink-secondary);">Carregando celebrações disponíveis...</p>
+      </div>
+    </section>
+
+    <!-- ÁREA ADMINISTRATIVA -->
+    <section id="view-admin" class="hidden">
+      <div class="hero">
+        <h1>Área da Coordenação</h1>
+        <p>Gerencie celebrações, visualize inscritos, cancele reservas e administre coordenadores com acesso individual.</p>
+      </div>
+
+      <div id="admin-login" class="panel">
+        <h2 style="font-size:1.35rem; margin-bottom:14px;">Entrar como coordenador</h2>
+        <form onsubmit="fazerLogin(event)">
+          <label for="login-email">E-mail</label>
+          <input id="login-email" type="email" required placeholder="seu@email.com" />
+          <label for="login-senha">Senha</label>
+          <input id="login-senha" type="password" required placeholder="Digite sua senha" />
+          <button id="btn-login" class="btn btn-primary" type="submit">Entrar</button>
+        </form>
+      </div>
+
+      <div id="admin-dashboard" class="hidden">
+        <div class="row-actions" style="justify-content:space-between; margin-bottom:20px;">
+          <span id="admin-user-label" style="font-size:0.9rem; color:var(--ink-secondary);"></span>
+          <div class="row-actions">
+            <button class="btn btn-outline btn-sm" onclick="carregarAdmin()">Atualizar</button>
+            <button class="btn btn-outline btn-sm" onclick="fazerLogout()">Sair</button>
+          </div>
+        </div>
+
+        <div class="panel panel-wide">
+          <h3 style="font-size:1.25rem; margin-bottom:14px;">Cadastrar nova celebração (4 vagas)</h3>
+          <form onsubmit="criarCelebracao(event)">
+            <div class="form-grid">
+              <div>
+                <label for="cel-data">Data</label>
+                <input id="cel-data" type="date" required />
+              </div>
+              <div>
+                <label for="cel-horario">Horário</label>
+                <input id="cel-horario" type="time" required />
+              </div>
+              <div>
+                <label for="cel-desc">Descrição (opcional)</label>
+                <input id="cel-desc" type="text" placeholder="Ex.: Missa da manhã" />
+              </div>
+            </div>
+            <button class="btn btn-primary btn-sm" type="submit">Cadastrar celebração</button>
+          </form>
+        </div>
+
+        <div class="panel panel-wide">
+          <h3 style="font-size:1.25rem; margin-bottom:14px;">Celebrações e reservas</h3>
+          <div id="admin-celebracoes">Carregando...</div>
+        </div>
+
+        <div class="panel panel-wide">
+          <h3 style="font-size:1.25rem; margin-bottom:8px;">Relatório da semana (WhatsApp)</h3>
+          <p style="font-size:0.88rem; color:var(--ink-secondary); margin:0 0 14px;">
+            Gera o texto dos 7 dias selecionados com as 5 atribuições definidas (sem telefones, conforme LGPD).
+          </p>
+          <div class="form-grid" style="align-items:end; margin-bottom:12px;">
+            <div>
+              <label for="rel-inicio">Data inicial dos 7 dias</label>
+              <input id="rel-inicio" type="date" onchange="atualizarRelatorioSemanal()" style="margin-bottom:0;" />
+            </div>
+            <div class="row-actions">
+              <button class="btn btn-primary btn-sm" type="button" onclick="copiarRelatorioSemanal()">Copiar p/ WhatsApp</button>
+              <a id="rel-whatsapp-link" class="btn btn-outline btn-sm" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Abrir no WhatsApp</a>
+            </div>
+          </div>
+          <textarea id="rel-texto" readonly rows="10" style="font-family:monospace; font-size:0.85rem; margin-bottom:0;"></textarea>
+        </div>
+
+        <div class="panel panel-wide">
+          <h3 style="font-size:1.25rem; margin-bottom:14px;">Coordenadores (Administradores)</h3>
+          <form onsubmit="adicionarAdmin(event)" style="margin-bottom:16px;">
+            <div class="form-grid">
+              <div>
+                <label for="novo-admin-email">E-mail do coordenador</label>
+                <input id="novo-admin-email" type="email" required placeholder="coordenador@exemplo.org.br" />
+              </div>
+              <div>
+                <label for="novo-admin-senha">Senha inicial (mín. 6 caracteres)</label>
+                <input id="novo-admin-senha" type="password" required minlength="6" placeholder="Defina uma senha forte" />
+              </div>
+            </div>
+            <button class="btn btn-outline btn-sm" type="submit">Adicionar / atualizar coordenador</button>
+          </form>
+          <div class="table-wrap" id="admin-lista-usuarios"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Escala de Celebrações — Dados pessoais protegidos conforme a LGPD. Apenas a Coordenação tem acesso à lista de inscritos.
+  </footer>
+
+  <script>
+    // =========================================================================
+    // COLE ABAIXO A URL DO SEU GOOGLE APPS SCRIPT (terminada em /exec)
+    // =========================================================================
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby7CNaHRnmotJAe0jauGIuwdBo5i1Mbf-agiKi_rOma91DwXjsu82zyy3NsXgat5fv8/exec";
+
+    let celebracaoSelecionada = null;
+    let adminToken = sessionStorage.getItem('celebracoes_admin_token') || '';
+    let adminEmail = sessionStorage.getItem('celebracoes_admin_email') || '';
+
+    function urlConfigurada() {
+      return APPS_SCRIPT_URL && APPS_SCRIPT_URL.startsWith('https://script.google.com/');
+    }
+
+    async function api(action, extra = {}) {
+      if (!urlConfigurada()) {
+        throw new Error('Configure a constante APPS_SCRIPT_URL neste arquivo index.html.');
+      }
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, ...extra }),
+      });
+      const json = await res.json();
+      if (!json.ok) {
+        throw new Error(json.erro || 'Não foi possível concluir a operação.');
+      }
+      return json;
+    }
+
+    function mostrarAlerta(mensagem, tipo = 'error') {
+      const box = document.getElementById('global-alert');
+      if (!mensagem) { box.innerHTML = ''; return; }
+      box.innerHTML = '<div class="alert ' + (tipo === 'ok' ? 'alert-ok' : 'alert-error') + '">' + escapeHtml(mensagem) + '</div>';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    function formatarData(iso) {
+      const p = String(iso || '').split('-');
+      return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : iso;
+    }
+
+    function formatarHorario(h) {
+      const p = String(h || '').split(':');
+      return p.length >= 2 ? p[0].padStart(2, '0') + 'h' + p[1].padStart(2, '0') : h;
+    }
+
+    function aplicarMascara(input) {
+      const d = input.value.replace(/\D/g, '').slice(0, 11);
+      if (d.length === 0) input.value = '';
+      else if (d.length <= 2) input.value = '(' + d;
+      else if (d.length <= 6) input.value = '(' + d.slice(0,2) + ') ' + d.slice(2);
+      else if (d.length <= 10) input.value = '(' + d.slice(0,2) + ') ' + d.slice(2,6) + '-' + d.slice(6);
+      else input.value = '(' + d.slice(0,2) + ') ' + d.slice(2,7) + '-' + d.slice(7);
+    }
+
+    function mostrarAba(aba) {
+      mostrarAlerta('');
+      document.getElementById('view-publica').classList.toggle('hidden', aba !== 'publica');
+      document.getElementById('view-admin').classList.toggle('hidden', aba !== 'admin');
+      document.getElementById('tab-publica').classList.toggle('active', aba === 'publica');
+      document.getElementById('tab-admin').classList.toggle('active', aba === 'admin');
+      if (aba === 'publica') carregarPublico();
+      if (aba === 'admin' && adminToken) carregarAdmin();
+    }
+
+    async function carregarPublico() {
+      const container = document.getElementById('public-list');
+      if (!urlConfigurada()) {
+        document.getElementById('config-warning').classList.remove('hidden');
+        container.innerHTML = '<p style="color:var(--ink-secondary);">Aguardando configuração da URL do Google Apps Script.</p>';
+        return;
+      }
+      container.innerHTML = '<p style="color:var(--ink-secondary);">Atualizando vagas disponíveis...</p>';
+      try {
+        const res = await api('listarCelebracoes');
+        const lista = res.dados || [];
+        if (lista.length === 0) {
+          container.innerHTML = '<p style="color:var(--ink-secondary);">Nenhuma celebração disponível no momento.</p>';
+          return;
+        }
+        const coresLit = {
+          1: { bg: '#eff6ff', border: '#bfdbfe', accent: '#3b82f6' },
+          2: { bg: '#ecfdf5', border: '#a7f3d0', accent: '#10b981' },
+          3: { bg: '#fffbeb', border: '#fde68a', accent: '#d97706' },
+          4: { bg: '#f5f3ff', border: '#ddd6fe', accent: '#7c3aed' },
+          5: { bg: '#fff1f2', border: '#fecdd3', accent: '#e11d48' },
+          6: { bg: '#ecfeff', border: '#a5f3fc', accent: '#0891b2' },
+          0: { bg: '#fff7ed', border: '#fed7aa', accent: '#ea580c' },
+        };
+        const estiloCardLit = function(dataIso, horario) {
+          const p = String(dataIso || '').split('-').map(Number);
+          if (p.length !== 3 || isNaN(p[0]) || isNaN(p[1]) || isNaN(p[2])) return coresLit[1];
+          const dt = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+          let dow = dt.getUTCDay();
+          const m = String(horario || '').trim().toLowerCase().replace('h', ':').match(/^(\d{1,2}):(\d{2})/);
+          if (dow === 6 && m && (Number(m[1]) * 60 + Number(m[2])) >= 18 * 60) dow = 0;
+          return coresLit[dow] || coresLit[1];
+        };
+        const isDomSabado = function(dataIso, horario) {
+          const p = String(dataIso || '').split('-').map(Number);
+          if (p.length !== 3 || isNaN(p[0]) || isNaN(p[1]) || isNaN(p[2])) return false;
+          const dt = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+          const m = String(horario || '').trim().toLowerCase().replace('h', ':').match(/^(\d{1,2}):(\d{2})/);
+          return dt.getUTCDay() === 6 && Boolean(m) && (Number(m[1]) * 60 + Number(m[2])) >= 18 * 60;
+        };
+        container.innerHTML = lista.map((c) => {
+          const cheia = c.vagas_disponiveis === 0;
+          const ultima = c.vagas_disponiveis === 1;
+          const cor = estiloCardLit(c.data, c.horario);
+          const domSab = isDomSabado(c.data, c.horario);
+          const barras = [0,1,2,3].map((i) => {
+            const ocupada = i < c.vagas_ocupadas;
+            return '<div class="seat ' + (ocupada ? (cheia ? 'full' : 'filled') : '') + '"></div>';
+          }).join('');
+          const statusLabel = cheia
+            ? 'INDISPONÍVEL (TODAS AS VAGAS PREENCHIDAS)'
+            : ultima
+              ? 'Última vaga: 1 de ' + c.capacidade + ' disponível'
+              : c.vagas_disponiveis + ' de ' + c.capacidade + ' vagas disponíveis';
+          const statusClass = cheia ? 'status-full' : ultima ? 'status-warn' : 'status-ok';
+          const cardStyle = 'background:' + cor.bg + '; border-color:' + cor.border + '; border-left:4px solid ' + cor.accent + ';' + (cheia ? ' opacity:0.9;' : '');
+          return (
+            '<div class="card ' + (cheia ? 'card-full' : '') + '" style="' + cardStyle + '">' +
+              '<div>' +
+                '<div class="card-meta">' + formatarData(c.data) + '</div>' +
+                '<div class="card-time">' + formatarHorario(c.horario) + '</div>' +
+                (c.descricao ? '<div class="card-desc">' + escapeHtml(c.descricao) + '</div>' : '') +
+                (domSab ? '<div class="card-desc" style="font-size:0.8rem; margin-top:4px;">Missa dominical · mesma liturgia de domingo</div>' : '') +
+              '</div>' +
+              '<div>' +
+                '<div class="seats-bar">' + barras + '</div>' +
+                '<div class="status-text ' + statusClass + '">' + statusLabel + '</div>' +
+                '<button class="btn btn-primary" style="margin-top:14px;" ' + (cheia ? 'disabled' : 'onclick="abrirFormulario(' + JSON.stringify(c).replace(/"/g, '&quot;') + ')"') + '>' +
+                  (cheia ? 'Indisponível' : 'Reservar vaga') +
+                '</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      } catch (err) {
+        mostrarAlerta(err.message);
+        container.innerHTML = '';
+      }
+    }
+
+    function abrirFormulario(c) {
+      celebracaoSelecionada = c;
+      mostrarAlerta('');
+      document.getElementById('success-panel').classList.add('hidden');
+      document.getElementById('booking-target').textContent =
+        formatarData(c.data) + ' às ' + formatarHorario(c.horario) + (c.descricao ? ' — ' + c.descricao : '') +
+        ' (' + c.vagas_disponiveis + ' vaga(s) restante(s))';
+      document.getElementById('booking-panel').classList.remove('hidden');
+      document.getElementById('input-nome').focus();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function fecharFormulario() {
+      celebracaoSelecionada = null;
+      document.getElementById('booking-panel').classList.add('hidden');
+    }
+
+    async function enviarReserva(e) {
+      e.preventDefault();
+      if (!celebracaoSelecionada) return;
+      const btn = document.getElementById('btn-confirmar');
+      btn.disabled = true;
+      btn.textContent = 'Confirmando...';
+      mostrarAlerta('');
+      try {
+        const nome = document.getElementById('input-nome').value.trim();
+        const telefone = document.getElementById('input-telefone').value.trim();
+        const res = await api('criarReserva', {
+          celebracao_id: celebracaoSelecionada.id,
+          nome,
+          telefone,
+        });
+        const d = res.dados;
+        document.getElementById('booking-panel').classList.add('hidden');
+        document.getElementById('success-details').textContent =
+          'Olá, ' + d.nome + '! Sua vaga para o dia ' + formatarData(d.data) + ' às ' + formatarHorario(d.horario) +
+          ' foi reservada (protocolo ' + d.reserva_id + ').';
+        document.getElementById('success-panel').classList.remove('hidden');
+        document.getElementById('input-nome').value = '';
+        document.getElementById('input-telefone').value = '';
+        await carregarPublico();
+      } catch (err) {
+        mostrarAlerta(err.message);
+        await carregarPublico();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Confirmar minha vaga';
+      }
+    }
+
+    function concluirSucesso() {
+      document.getElementById('success-panel').classList.add('hidden');
+      carregarPublico();
+    }
+
+    async function fazerLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-login');
+      btn.disabled = true;
+      mostrarAlerta('');
+      try {
+        const email = document.getElementById('login-email').value.trim();
+        const senha = document.getElementById('login-senha').value;
+        const res = await api('loginAdmin', { email, senha });
+        adminToken = res.dados.token;
+        adminEmail = res.dados.email;
+        sessionStorage.setItem('celebracoes_admin_token', adminToken);
+        sessionStorage.setItem('celebracoes_admin_email', adminEmail);
+        document.getElementById('login-senha').value = '';
+        await carregarAdmin();
+      } catch (err) {
+        mostrarAlerta(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function fazerLogout() {
+      try { await api('logoutAdmin', { token: adminToken }); } catch (_) {}
+      adminToken = '';
+      adminEmail = '';
+      sessionStorage.removeItem('celebracoes_admin_token');
+      sessionStorage.removeItem('celebracoes_admin_email');
+      document.getElementById('admin-dashboard').classList.add('hidden');
+      document.getElementById('admin-login').classList.remove('hidden');
+    }
+
+    async function carregarAdmin() {
+      document.getElementById('admin-login').classList.add('hidden');
+      document.getElementById('admin-dashboard').classList.remove('hidden');
+      document.getElementById('admin-user-label').textContent = 'Conectado como: ' + adminEmail;
+      try {
+        const [celRes, admRes] = await Promise.all([
+          api('listarCelebracoesAdmin', { token: adminToken }),
+          api('listarAdministradores', { token: adminToken }),
+        ]);
+        const cels = celRes.dados || [];
+        window._adminCels = cels;
+        const admins = admRes.dados || [];
+        const inputInicio = document.getElementById('rel-inicio');
+        if (inputInicio && !inputInicio.value && cels.length > 0) {
+          inputInicio.value = cels[0].data;
+        }
+        atualizarRelatorioSemanal();
+        const opcoesAtrib = [
+          { valor: '', rotulo: 'A definir' },
+          { valor: 'ANIMAÇÃO', rotulo: 'Animação' },
+          { valor: 'PRIMEIRA LEITURA', rotulo: 'Primeira Leitura' },
+          { valor: 'SALMO', rotulo: 'Salmo' },
+          { valor: 'SEGUNDA LEITURA', rotulo: 'Segunda Leitura' },
+          { valor: 'ORAÇÕES', rotulo: 'Orações' },
+        ];
+        document.getElementById('admin-celebracoes').innerHTML = cels.length === 0
+          ? '<p style="color:var(--ink-secondary);">Nenhuma celebração cadastrada.</p>'
+          : cels.map((c) => {
+              const linhas = (c.reservas || []).map((r) => {
+                const atual = String(r.atribuicao || '').toUpperCase();
+                const selectAtrib = r.status === 'ATIVA'
+                  ? '<select style="min-height:36px; margin:0; padding:4px 8px; width:auto;" onchange="definirAtribuicao(\'' + r.id + '\', this.value)">' +
+                    opcoesAtrib.map((o) => '<option value="' + o.valor + '"' + (atual === o.valor ? ' selected' : '') + '>' + o.rotulo + '</option>').join('') +
+                    '</select>'
+                  : '—';
+                return (
+                  '<tr>' +
+                    '<td>' + escapeHtml(r.nome) + '</td>' +
+                    '<td>' + escapeHtml(r.telefone) + '</td>' +
+                    '<td>' + selectAtrib + '</td>' +
+                    '<td>' + r.status + '</td>' +
+                    '<td>' + (r.status === 'ATIVA' ? '<button class="btn btn-danger" onclick="cancelarReserva(\'' + r.id + '\')">Cancelar</button>' : '—') + '</td>' +
+                  '</tr>'
+                );
+              }).join('');
+              const formManual = c.vagas_ocupadas < c.capacidade
+                ? '<form onsubmit="inscreverManual(event, \'' + c.id + '\')" style="display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 12px; align-items:center;">' +
+                    '<input id="man-nome-' + c.id + '" type="text" required placeholder="Inscrever pessoa (nome)" style="min-height:38px; margin:0; flex:2; min-width:160px;" />' +
+                    '<input id="man-tel-' + c.id + '" type="tel" placeholder="WhatsApp (opcional)" oninput="aplicarMascara(this)" style="min-height:38px; margin:0; flex:1; min-width:140px;" />' +
+                    '<select id="man-atrib-' + c.id + '" style="min-height:38px; margin:0; flex:1; min-width:140px;">' +
+                      opcoesAtrib.map((o) => '<option value="' + o.valor + '">' + o.rotulo + '</option>').join('') +
+                    '</select>' +
+                    '<button class="btn btn-primary btn-sm" type="submit">+ Inscrever</button>' +
+                  '</form>'
+                : '';
+              return (
+                '<div style="border-top:1px solid var(--border); padding:16px 0;">' +
+                  '<div class="row-actions" style="justify-content:space-between; margin-bottom:10px;">' +
+                    '<div><strong>' + formatarData(c.data) + ' às ' + formatarHorario(c.horario) + '</strong>' +
+                    (c.descricao ? ' · ' + escapeHtml(c.descricao) : '') +
+                    ' · ' + c.vagas_ocupadas + '/' + c.capacidade + ' ocupadas · ' + (c.ativo ? 'Ativa' : 'Desativada') + '</div>' +
+                    '<button class="btn btn-outline btn-sm" onclick="alternarCelebracao(\'' + c.id + '\', ' + (!c.ativo) + ')">' + (c.ativo ? 'Desativar' : 'Ativar') + '</button>' +
+                  '</div>' +
+                  formManual +
+                  (linhas ? '<div class="table-wrap"><table><thead><tr><th>Nome</th><th>Telefone</th><th>Atribuição</th><th>Status</th><th>Ação</th></tr></thead><tbody>' + linhas + '</tbody></table></div>' : '<p style="font-size:0.86rem; color:var(--ink-secondary); margin:0;">Nenhum inscrito ainda.</p>') +
+                '</div>'
+              );
+            }).join('');
+
+        document.getElementById('admin-lista-usuarios').innerHTML =
+          '<table><thead><tr><th>E-mail</th><th>Situação</th><th>Ação</th></tr></thead><tbody>' +
+          admins.map((a) =>
+            '<tr><td>' + escapeHtml(a.email) + '</td><td>' + (a.ativo ? 'Ativo' : 'Desativado') + '</td>' +
+            '<td><button class="btn btn-outline btn-sm" onclick="alternarAdmin(\'' + escapeHtml(a.email) + '\', ' + (!a.ativo) + ')">' + (a.ativo ? 'Desativar' : 'Ativar') + '</button></td></tr>'
+          ).join('') + '</tbody></table>';
+      } catch (err) {
+        mostrarAlerta(err.message);
+        if (err.message.toLowerCase().includes('autorizado') || err.message.toLowerCase().includes('expirada')) {
+          fazerLogout();
+        }
+      }
+    }
+
+    async function criarCelebracao(e) {
+      e.preventDefault();
+      try {
+        await api('criarCelebracao', {
+          token: adminToken,
+          data: document.getElementById('cel-data').value,
+          horario: document.getElementById('cel-horario').value,
+          descricao: document.getElementById('cel-desc').value.trim(),
+        });
+        document.getElementById('cel-desc').value = '';
+        mostrarAlerta('Celebração cadastrada com 4 vagas.', 'ok');
+        await carregarAdmin();
+      } catch (err) { mostrarAlerta(err.message); }
+    }
+
+    async function alternarCelebracao(id, ativo) {
+      try {
+        await api('alternarStatusCelebracao', { token: adminToken, id, ativo });
+        mostrarAlerta(ativo ? 'Celebração ativada.' : 'Celebração desativada.', 'ok');
+        await carregarAdmin();
+      } catch (err) { mostrarAlerta(err.message); }
+    }
+
+    async function cancelarReserva(reservaId) {
+      if (!confirm('Deseja cancelar esta reserva e liberar a vaga imediatamente?')) return;
+      try {
+        await api('cancelarReserva', { token: adminToken, reserva_id: reservaId });
+        mostrarAlerta('Reserva cancelada. Vaga liberada!', 'ok');
+        await carregarAdmin();
+      } catch (err) { mostrarAlerta(err.message); }
+    }
+
+    async function inscreverManual(e, celebracaoId) {
+      e.preventDefault();
+      try {
+        const nome = document.getElementById('man-nome-' + celebracaoId).value.trim();
+        const telefone = document.getElementById('man-tel-' + celebracaoId).value.trim();
+        const atribuicao = document.getElementById('man-atrib-' + celebracaoId).value;
+        await api('criarReservaAdmin', { token: adminToken, celebracao_id: celebracaoId, nome, telefone, atribuicao });
+        mostrarAlerta(nome + ' inscrito(a) manualmente com sucesso.', 'ok');
+        await carregarAdmin();
+      } catch (err) {
+        mostrarAlerta(err.message);
+      }
+    }
+
+    async function definirAtribuicao(reservaId, atribuicao) {
+      try {
+        await api('atribuirFuncao', { token: adminToken, reserva_id: reservaId, atribuicao });
+        mostrarAlerta(atribuicao ? 'Atribuição salva: ' + atribuicao + '.' : 'Atribuição removida (A definir).', 'ok');
+        await carregarAdmin();
+      } catch (err) {
+        mostrarAlerta(err.message);
+        await carregarAdmin();
+      }
+    }
+
+    function atualizarRelatorioSemanal() {
+      const box = document.getElementById('rel-texto');
+      const link = document.getElementById('rel-whatsapp-link');
+      const inputInicio = document.getElementById('rel-inicio');
+      if (!box || !inputInicio) return;
+      const inicio = inputInicio.value;
+      const cels = window._adminCels || [];
+      if (!inicio || cels.length === 0) {
+        box.value = 'Selecione uma data inicial com celebrações cadastradas.';
+        if (link) link.removeAttribute('href');
+        return;
+      }
+      const p = inicio.split('-').map(Number);
+      const dtFim = new Date(p[0], p[1] - 1, p[2] + 6, 12, 0, 0);
+      const fim = dtFim.getFullYear() + '-' + String(dtFim.getMonth() + 1).padStart(2, '0') + '-' + String(dtFim.getDate()).padStart(2, '0');
+      const filtradas = cels.filter((c) => c.ativo && c.data >= inicio && c.data <= fim)
+        .sort((a, b) => (a.data + ' ' + a.horario).localeCompare(b.data + ' ' + b.horario));
+      const ordens = [
+        { valor: 'ANIMAÇÃO', rotulo: 'Animação' },
+        { valor: 'PRIMEIRA LEITURA', rotulo: 'Primeira Leitura' },
+        { valor: 'SALMO', rotulo: 'Salmo' },
+        { valor: 'SEGUNDA LEITURA', rotulo: 'Segunda Leitura' },
+        { valor: 'ORAÇÕES', rotulo: 'Orações' },
+      ];
+      const linhas = ['*ESCALA DA SEMANA*', 'Período: ' + formatarData(inicio) + ' a ' + formatarData(fim)];
+      let ultimaData = '';
+      filtradas.forEach((c) => {
+        if (c.data !== ultimaData) {
+          ultimaData = c.data;
+          linhas.push('', '*' + formatarData(c.data) + '*');
+        }
+        linhas.push('*' + formatarHorario(c.horario) + '*' + (c.descricao ? ' (' + c.descricao + ')' : ''));
+        const ativas = (c.reservas || []).filter((r) => r.status === 'ATIVA');
+        ordens.forEach((o) => {
+          const nomes = ativas.filter((r) => String(r.atribuicao || '').toUpperCase() === o.valor).map((r) => r.nome);
+          if (nomes.length > 0) linhas.push('• ' + o.rotulo + ': ' + nomes.join(', '));
+        });
+        const sem = ativas.filter((r) => !String(r.atribuicao || '').trim()).map((r) => r.nome);
+        if (sem.length > 0) linhas.push('• A definir: ' + sem.join(', '));
+        if (ativas.length === 0) linhas.push('• Sem inscritos ainda');
+      });
+      linhas.push('', '_Escala organizada pela Coordenação._');
+      const texto = linhas.join('\n');
+      box.value = texto;
+      if (link) link.href = 'https://wa.me/?text=' + encodeURIComponent(texto);
+    }
+
+    async function copiarRelatorioSemanal() {
+      const box = document.getElementById('rel-texto');
+      if (!box) return;
+      try {
+        await navigator.clipboard.writeText(box.value);
+        mostrarAlerta('Relatório da semana copiado! Cole no grupo do WhatsApp.', 'ok');
+      } catch (_) {
+        box.select();
+        mostrarAlerta('Selecione o texto acima e pressione Ctrl+C para copiar.');
+      }
+    }
+
+    async function adicionarAdmin(e) {
+      e.preventDefault();
+      try {
+        await api('adicionarAdministrador', {
+          token: adminToken,
+          email: document.getElementById('novo-admin-email').value.trim(),
+          senha: document.getElementById('novo-admin-senha').value,
+        });
+        document.getElementById('novo-admin-email').value = '';
+        document.getElementById('novo-admin-senha').value = '';
+        mostrarAlerta('Coordenador salvo com sucesso.', 'ok');
+        await carregarAdmin();
+      } catch (err) { mostrarAlerta(err.message); }
+    }
+
+    async function alternarAdmin(email, ativo) {
+      try {
+        await api('alternarStatusAdministrador', { token: adminToken, email, ativo });
+        await carregarAdmin();
+      } catch (err) { mostrarAlerta(err.message); }
+    }
+
+    carregarPublico();
+  </script>
+</body>
+</html>
