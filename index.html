@@ -217,6 +217,62 @@
     .hidden { display: none !important; }
     .divider { height: 1px; background: var(--border); margin: 20px 0; }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .subtabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 4px;
+      background: var(--surface-muted);
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+    .subtab-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 9px 16px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .subtab-btn:hover { color: var(--ink); }
+    .subtab-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(28,36,33,0.08);
+    }
+    .report-table th {
+      background: #1B4D3E;
+      color: #FFFFFF;
+      font-size: 0.78rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .report-table td { vertical-align: top; font-size: 0.86rem; }
+    .week-row {
+      display: grid;
+      grid-template-columns: 150px 115px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--surface-muted);
+    }
+    .week-row input { margin-bottom: 0; min-height: 40px; padding: 6px 10px; font-size: 0.9rem; }
+    @media (max-width: 640px) {
+      .week-row { grid-template-columns: 1fr 1fr; }
+      .subtabs { display: flex; width: 100%; overflow-x: auto; flex-wrap: nowrap; }
+    }
+    @media print {
+      header, footer, .subtabs, .no-print, #global-alert, #admin-topbar, #view-publica, #admin-login, #admin-sub-escala, #admin-sub-semana, #admin-sub-coordenadores { display: none !important; }
+      body { background: #FFFFFF !important; }
+      .panel { border: none !important; padding: 0 !important; box-shadow: none !important; }
+    }
     footer {
       border-top: 1px solid var(--border);
       padding: 20px;
@@ -311,74 +367,121 @@
       </div>
 
       <div id="admin-dashboard" class="hidden">
-        <div class="row-actions" style="justify-content:space-between; margin-bottom:20px;">
+        <div id="admin-topbar" class="row-actions" style="justify-content:space-between; margin-bottom:18px;">
           <span id="admin-user-label" style="font-size:0.9rem; color:var(--ink-secondary);"></span>
           <div class="row-actions">
-            <button class="btn btn-outline btn-sm" onclick="carregarAdmin()">Atualizar</button>
-            <button class="btn btn-outline btn-sm" onclick="fazerLogout()">Sair</button>
+            <button class="btn btn-outline btn-sm" type="button" onclick="carregarAdmin()">Atualizar</button>
+            <button class="btn btn-outline btn-sm" type="button" onclick="fazerLogout()">Sair</button>
           </div>
         </div>
 
-        <div class="panel panel-wide">
-          <h3 style="font-size:1.25rem; margin-bottom:14px;">Cadastrar nova celebração (4 vagas)</h3>
-          <form onsubmit="criarCelebracao(event)">
-            <div class="form-grid">
-              <div>
-                <label for="cel-data">Data</label>
-                <input id="cel-data" type="date" required />
-              </div>
-              <div>
-                <label for="cel-horario">Horário</label>
-                <input id="cel-horario" type="time" required />
-              </div>
-              <div>
-                <label for="cel-desc">Descrição (opcional)</label>
-                <input id="cel-desc" type="text" placeholder="Ex.: Missa da manhã" />
-              </div>
-            </div>
-            <button class="btn btn-primary btn-sm" type="submit">Cadastrar celebração</button>
-          </form>
+        <div class="subtabs" role="tablist" aria-label="Seções da Coordenação">
+          <button id="subtab-escala" class="subtab-btn active" type="button" onclick="mostrarSubAbaAdmin('escala')">Escala e reservas</button>
+          <button id="subtab-semana" class="subtab-btn" type="button" onclick="mostrarSubAbaAdmin('semana')">Cadastrar semana</button>
+          <button id="subtab-relatorio" class="subtab-btn" type="button" onclick="mostrarSubAbaAdmin('relatorio')">Relatório da semana</button>
+          <button id="subtab-coordenadores" class="subtab-btn" type="button" onclick="mostrarSubAbaAdmin('coordenadores')">Coordenadores</button>
         </div>
 
-        <div class="panel panel-wide">
-          <h3 style="font-size:1.25rem; margin-bottom:14px;">Celebrações e reservas</h3>
-          <div id="admin-celebracoes">Carregando...</div>
+        <!-- SUB-ABA 1: ESCALA E RESERVAS -->
+        <div id="admin-sub-escala">
+          <div class="panel panel-wide">
+            <h3 style="font-size:1.25rem; margin-bottom:14px;">Nova celebração (4 vagas automáticas)</h3>
+            <form onsubmit="criarCelebracao(event)">
+              <div class="form-grid">
+                <div>
+                  <label for="cel-data">Data</label>
+                  <input id="cel-data" type="date" required />
+                </div>
+                <div>
+                  <label for="cel-horario">Horário</label>
+                  <input id="cel-horario" type="time" required />
+                </div>
+                <div>
+                  <label for="cel-desc">Descrição (opcional)</label>
+                  <input id="cel-desc" type="text" placeholder="Ex.: Missa da manhã" />
+                </div>
+              </div>
+              <button class="btn btn-primary btn-sm" type="submit">+ Cadastrar celebração</button>
+            </form>
+          </div>
+
+          <div class="panel panel-wide">
+            <h3 style="font-size:1.25rem; margin-bottom:14px;">Celebrações e participantes inscritos</h3>
+            <div id="admin-celebracoes">Carregando...</div>
+          </div>
         </div>
 
-        <div class="panel panel-wide">
-          <h3 style="font-size:1.25rem; margin-bottom:8px;">Relatório da semana (WhatsApp)</h3>
-          <p style="font-size:0.88rem; color:var(--ink-secondary); margin:0 0 14px;">
-            Gera o texto dos 7 dias selecionados com as 5 atribuições definidas (sem telefones, conforme LGPD).
-          </p>
-          <div class="form-grid" style="align-items:end; margin-bottom:12px;">
-            <div>
-              <label for="rel-inicio">Data inicial dos 7 dias</label>
-              <input id="rel-inicio" type="date" onchange="atualizarRelatorioSemanal()" style="margin-bottom:0;" />
+        <!-- SUB-ABA 2: CADASTRAR SEMANA (21 celebrações padrão) -->
+        <div id="admin-sub-semana" class="hidden">
+          <div class="panel panel-wide">
+            <h3 style="font-size:1.25rem; margin-bottom:6px;">Cadastrar semana completa</h3>
+            <p style="font-size:0.88rem; color:var(--ink-secondary); margin:0 0 16px;">
+              Padrão semanal com <strong>21 celebrações</strong> (4 vagas cada): seg–sex às 06h30, 11h30 e 19h00; sáb às 06h30 e 19h00; dom às 06h30, 08h30, 11h00 e 19h00. Você pode editar ou remover linhas antes de salvar.
+            </p>
+            <div class="form-grid" style="align-items:end; margin-bottom:18px; max-width:540px;">
+              <div>
+                <label for="semana-inicio">Data inicial (segunda-feira)</label>
+                <input id="semana-inicio" type="date" style="margin-bottom:0;" />
+              </div>
+              <button class="btn btn-outline btn-sm" type="button" style="min-height:46px;" onclick="gerarSemanaPadrao()">Recalcular datas</button>
             </div>
-            <div class="row-actions">
-              <button class="btn btn-primary btn-sm" type="button" onclick="copiarRelatorioSemanal()">Copiar p/ WhatsApp</button>
+            <div id="semana-lista"></div>
+            <div class="row-actions" style="margin-top:16px;">
+              <button class="btn btn-outline btn-sm" type="button" onclick="adicionarLinhaSemana()">+ Adicionar horário</button>
+              <button id="btn-salvar-semana" class="btn btn-primary btn-sm" type="button" onclick="salvarSemana()">Cadastrar semana (21 celebrações)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-ABA 3: RELATÓRIO DA SEMANA -->
+        <div id="admin-sub-relatorio" class="hidden">
+          <div class="panel panel-wide">
+            <h3 style="font-size:1.25rem; margin-bottom:6px;">Relatório semanal para divulgação (7 dias)</h3>
+            <p style="font-size:0.88rem; color:var(--ink-secondary); margin:0 0 16px;">
+              Reúne as 5 atribuições fixas (Animação, Primeira Leitura, Salmo, Segunda Leitura e Orações) sem exibir telefones, conforme a LGPD.
+            </p>
+            <div class="form-grid no-print" style="align-items:end; margin-bottom:16px;">
+              <div>
+                <label for="rel-inicio">Data inicial dos 7 dias</label>
+                <input id="rel-inicio" type="date" onchange="atualizarRelatorioSemanal()" style="margin-bottom:0;" />
+              </div>
+              <div style="font-size:0.88rem; color:var(--ink-secondary); padding-bottom:12px;">
+                Período: <strong id="rel-periodo-label" style="color:var(--ink);">—</strong>
+              </div>
+            </div>
+            <div class="row-actions no-print" style="margin-bottom:18px;">
+              <button class="btn btn-primary btn-sm" type="button" onclick="baixarRelatorioPng()">Baixar imagem (PNG)</button>
+              <button class="btn btn-outline btn-sm" type="button" onclick="copiarRelatorioSemanal()">Copiar p/ WhatsApp</button>
               <a id="rel-whatsapp-link" class="btn btn-outline btn-sm" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Abrir no WhatsApp</a>
+              <button class="btn btn-outline btn-sm" type="button" onclick="window.print()">Imprimir / PDF</button>
+            </div>
+            <div class="table-wrap" id="rel-tabela-wrap" style="margin-bottom:18px;"></div>
+            <div class="no-print">
+              <label for="rel-texto">Texto formatado para WhatsApp</label>
+              <textarea id="rel-texto" readonly rows="8" style="font-family:monospace; font-size:0.84rem; margin-bottom:0;"></textarea>
             </div>
           </div>
-          <textarea id="rel-texto" readonly rows="10" style="font-family:monospace; font-size:0.85rem; margin-bottom:0;"></textarea>
         </div>
 
-        <div class="panel panel-wide">
-          <h3 style="font-size:1.25rem; margin-bottom:14px;">Coordenadores (Administradores)</h3>
-          <form onsubmit="adicionarAdmin(event)" style="margin-bottom:16px;">
-            <div class="form-grid">
-              <div>
-                <label for="novo-admin-email">E-mail do coordenador</label>
-                <input id="novo-admin-email" type="email" required placeholder="coordenador@exemplo.org.br" />
+        <!-- SUB-ABA 4: COORDENADORES -->
+        <div id="admin-sub-coordenadores" class="hidden">
+          <div class="panel panel-wide">
+            <h3 style="font-size:1.25rem; margin-bottom:14px;">Coordenadores (Administradores)</h3>
+            <form onsubmit="adicionarAdmin(event)" style="margin-bottom:16px;">
+              <div class="form-grid">
+                <div>
+                  <label for="novo-admin-email">E-mail do coordenador</label>
+                  <input id="novo-admin-email" type="email" required placeholder="coordenador@exemplo.org.br" />
+                </div>
+                <div>
+                  <label for="novo-admin-senha">Senha inicial (mín. 6 caracteres)</label>
+                  <input id="novo-admin-senha" type="password" required minlength="6" placeholder="Defina uma senha forte" />
+                </div>
               </div>
-              <div>
-                <label for="novo-admin-senha">Senha inicial (mín. 6 caracteres)</label>
-                <input id="novo-admin-senha" type="password" required minlength="6" placeholder="Defina uma senha forte" />
-              </div>
-            </div>
-            <button class="btn btn-outline btn-sm" type="submit">Adicionar / atualizar coordenador</button>
-          </form>
-          <div class="table-wrap" id="admin-lista-usuarios"></div>
+              <button class="btn btn-outline btn-sm" type="submit">Adicionar / atualizar coordenador</button>
+            </form>
+            <div class="table-wrap" id="admin-lista-usuarios"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -625,10 +728,140 @@
       document.getElementById('admin-login').classList.remove('hidden');
     }
 
+    let subAbaAdminAtual = 'escala';
+    let rascunhoSemana = [];
+
+    function somarDiasISO(iso, dias) {
+      const p = String(iso || '').split('-').map(Number);
+      if (p.length !== 3 || isNaN(p[0]) || isNaN(p[1]) || isNaN(p[2])) return iso;
+      const d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + dias));
+      return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
+    }
+
+    function obterDiaSemanaCurto(iso) {
+      const p = String(iso || '').split('-').map(Number);
+      if (p.length !== 3 || isNaN(p[0]) || isNaN(p[1]) || isNaN(p[2])) return '';
+      const dias = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+      return dias[new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay()] || '';
+    }
+
+    function obterCorLiturgica(dataIso, horario) {
+      const cores = {
+        1: { bg: '#eff6ff', border: '#bfdbfe', accent: '#3b82f6' },
+        2: { bg: '#ecfdf5', border: '#a7f3d0', accent: '#10b981' },
+        3: { bg: '#fffbeb', border: '#fde68a', accent: '#d97706' },
+        4: { bg: '#f5f3ff', border: '#ddd6fe', accent: '#7c3aed' },
+        5: { bg: '#fff1f2', border: '#fecdd3', accent: '#e11d48' },
+        6: { bg: '#ecfeff', border: '#a5f3fc', accent: '#0891b2' },
+        0: { bg: '#fff7ed', border: '#fed7aa', accent: '#ea580c' },
+      };
+      const p = String(dataIso || '').split('-').map(Number);
+      if (p.length !== 3 || isNaN(p[0]) || isNaN(p[1]) || isNaN(p[2])) return cores[1];
+      let dow = new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay();
+      const m = String(horario || '').trim().toLowerCase().replace('h', ':').match(/^(\d{1,2}):(\d{2})/);
+      if (dow === 6 && m && (Number(m[1]) * 60 + Number(m[2])) >= 18 * 60) dow = 0;
+      return cores[dow] || cores[1];
+    }
+
+    function isSabadoDominical(dataIso, horario) {
+      const p = String(dataIso || '').split('-').map(Number);
+      if (p.length !== 3 || isNaN(p[0]) || isNaN(p[1]) || isNaN(p[2])) return false;
+      const dt = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+      const m = String(horario || '').trim().toLowerCase().replace('h', ':').match(/^(\d{1,2}):(\d{2})/);
+      return dt.getUTCDay() === 6 && Boolean(m) && (Number(m[1]) * 60 + Number(m[2])) >= 18 * 60;
+    }
+
+    function mostrarSubAbaAdmin(sub) {
+      subAbaAdminAtual = sub;
+      const abas = ['escala', 'semana', 'relatorio', 'coordenadores'];
+      abas.forEach((a) => {
+        const panel = document.getElementById('admin-sub-' + a);
+        const btn = document.getElementById('subtab-' + a);
+        if (panel) panel.classList.toggle('hidden', a !== sub);
+        if (btn) btn.classList.toggle('active', a === sub);
+      });
+      if (sub === 'semana' && rascunhoSemana.length === 0) {
+        const inp = document.getElementById('semana-inicio');
+        if (inp && !inp.value) inp.value = '2026-12-28';
+        gerarSemanaPadrao();
+      }
+      if (sub === 'relatorio') {
+        atualizarRelatorioSemanal();
+      }
+    }
+
+    function gerarSemanaPadrao() {
+      const inp = document.getElementById('semana-inicio');
+      const inicio = (inp && inp.value) || '2026-12-28';
+      if (inp) inp.value = inicio;
+      const padrao = [
+        [0, '06:30', 'Segunda-feira'], [0, '11:30', 'Segunda-feira'], [0, '19:00', 'Segunda-feira'],
+        [1, '06:30', 'Terça-feira'],   [1, '11:30', 'Terça-feira'],   [1, '19:00', 'Terça-feira'],
+        [2, '06:30', 'Quarta-feira'],  [2, '11:30', 'Quarta-feira'],  [2, '19:00', 'Quarta-feira'],
+        [3, '06:30', 'Quinta-feira'],  [3, '11:30', 'Quinta-feira'],  [3, '19:00', 'Quinta-feira'],
+        [4, '06:30', 'Sexta-feira'],   [4, '11:30', 'Sexta-feira'],   [4, '19:00', 'Sexta-feira'],
+        [5, '06:30', 'Sábado'],        [5, '19:00', 'Sábado'],
+        [6, '06:30', 'Domingo'],       [6, '08:30', 'Domingo'],       [6, '11:00', 'Domingo'], [6, '19:00', 'Domingo'],
+      ];
+      rascunhoSemana = padrao.map((it) => ({
+        data: somarDiasISO(inicio, it[0]),
+        horario: it[1],
+        descricao: it[2],
+      }));
+      renderizarRascunhoSemana();
+    }
+
+    function renderizarRascunhoSemana() {
+      const box = document.getElementById('semana-lista');
+      const btn = document.getElementById('btn-salvar-semana');
+      if (!box) return;
+      box.innerHTML = rascunhoSemana.map((item, idx) => (
+        '<div class="week-row">' +
+          '<input type="date" value="' + escapeHtml(item.data) + '" onchange="rascunhoSemana[' + idx + '].data = this.value" />' +
+          '<input type="time" value="' + escapeHtml(item.horario) + '" onchange="rascunhoSemana[' + idx + '].horario = this.value" />' +
+          '<input type="text" value="' + escapeHtml(item.descricao) + '" placeholder="Descrição" onchange="rascunhoSemana[' + idx + '].descricao = this.value" />' +
+          '<button type="button" class="btn btn-danger" onclick="removerLinhaSemana(' + idx + ')">Remover</button>' +
+        '</div>'
+      )).join('');
+      if (btn) btn.textContent = 'Cadastrar semana (' + rascunhoSemana.length + ' celebrações)';
+    }
+
+    function adicionarLinhaSemana() {
+      const inp = document.getElementById('semana-inicio');
+      rascunhoSemana.push({ data: (inp && inp.value) || '2026-12-28', horario: '19:00', descricao: '' });
+      renderizarRascunhoSemana();
+    }
+
+    function removerLinhaSemana(idx) {
+      rascunhoSemana.splice(idx, 1);
+      renderizarRascunhoSemana();
+    }
+
+    async function salvarSemana() {
+      const validas = rascunhoSemana.filter((i) => i.data && i.horario);
+      if (validas.length === 0) {
+        mostrarAlerta('Adicione pelo menos uma celebração válida antes de salvar.');
+        return;
+      }
+      const btn = document.getElementById('btn-salvar-semana');
+      if (btn) { btn.disabled = true; btn.textContent = 'Cadastrando...'; }
+      try {
+        const res = await api('criarSemana', { token: adminToken, celebracoes: validas });
+        mostrarAlerta(res.mensagem || (validas.length + ' celebrações cadastradas com sucesso.'), 'ok');
+        await carregarAdmin();
+        mostrarSubAbaAdmin('escala');
+      } catch (err) {
+        mostrarAlerta(err.message);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Cadastrar semana (' + rascunhoSemana.length + ' celebrações)'; }
+      }
+    }
+
     async function carregarAdmin() {
       document.getElementById('admin-login').classList.add('hidden');
       document.getElementById('admin-dashboard').classList.remove('hidden');
       document.getElementById('admin-user-label').textContent = 'Conectado como: ' + adminEmail;
+      mostrarSubAbaAdmin(subAbaAdminAtual);
       try {
         const [celRes, admRes] = await Promise.all([
           api('listarCelebracoesAdmin', { token: adminToken }),
@@ -653,6 +886,8 @@
         document.getElementById('admin-celebracoes').innerHTML = cels.length === 0
           ? '<p style="color:var(--ink-secondary);">Nenhuma celebração cadastrada.</p>'
           : cels.map((c) => {
+              const cor = obterCorLiturgica(c.data, c.horario);
+              const domSab = isSabadoDominical(c.data, c.horario);
               const linhas = (c.reservas || []).map((r) => {
                 const atual = String(r.atribuicao || '').toUpperCase();
                 const selectAtrib = r.status === 'ATIVA'
@@ -678,14 +913,17 @@
                       opcoesAtrib.map((o) => '<option value="' + o.valor + '">' + o.rotulo + '</option>').join('') +
                     '</select>' +
                     '<button class="btn btn-primary btn-sm" type="submit">+ Inscrever</button>' +
-                  '</form>'
+                  '</form>' +
+                  '<p style="font-size:0.78rem; color:var(--ink-secondary); margin:0 0 10px;">Na inclusão manual, a Coordenação pode inscrever a mesma pessoa em mais de uma missa no mesmo dia ou dominical (limite de 4 vagas).</p>'
                 : '';
               return (
-                '<div style="border-top:1px solid var(--border); padding:16px 0;">' +
+                '<div style="border:1px solid var(--border); border-left:4px solid ' + cor.accent + '; border-radius:12px; padding:16px; margin-bottom:14px; background:' + (c.ativo ? '#FFFFFF' : 'var(--surface-muted)') + ';">' +
                   '<div class="row-actions" style="justify-content:space-between; margin-bottom:10px;">' +
-                    '<div><strong>' + formatarData(c.data) + ' às ' + formatarHorario(c.horario) + '</strong>' +
+                    '<div><strong>' + obterDiaSemanaCurto(c.data) + ', ' + formatarData(c.data) + ' às ' + formatarHorario(c.horario) + '</strong>' +
                     (c.descricao ? ' · ' + escapeHtml(c.descricao) : '') +
-                    ' · ' + c.vagas_ocupadas + '/' + c.capacidade + ' ocupadas · ' + (c.ativo ? 'Ativa' : 'Desativada') + '</div>' +
+                    ' · ' + c.vagas_ocupadas + '/' + c.capacidade + ' ocupadas · ' + (c.ativo ? 'Ativa' : 'Desativada') +
+                    (domSab ? '<div style="font-size:0.8rem; color:var(--ink-secondary); margin-top:2px;">Missa dominical · mesma liturgia de domingo</div>' : '') +
+                    '</div>' +
                     '<button class="btn btn-outline btn-sm" onclick="alternarCelebracao(\'' + c.id + '\', ' + (!c.ativo) + ')">' + (c.ativo ? 'Desativar' : 'Ativar') + '</button>' +
                   '</div>' +
                   formManual +
@@ -765,23 +1003,34 @@
       }
     }
 
+    function obterDadosRelatorioSemanal() {
+      const inputInicio = document.getElementById('rel-inicio');
+      const inicio = inputInicio ? inputInicio.value : '';
+      const cels = window._adminCels || [];
+      if (!inicio) return { inicio: '', fim: '', filtradas: [] };
+      const fim = somarDiasISO(inicio, 6);
+      const filtradas = cels
+        .filter((c) => c.ativo && c.data >= inicio && c.data <= fim)
+        .sort((a, b) => (a.data + ' ' + a.horario).localeCompare(b.data + ' ' + b.horario));
+      return { inicio, fim, filtradas };
+    }
+
     function atualizarRelatorioSemanal() {
       const box = document.getElementById('rel-texto');
       const link = document.getElementById('rel-whatsapp-link');
-      const inputInicio = document.getElementById('rel-inicio');
-      if (!box || !inputInicio) return;
-      const inicio = inputInicio.value;
-      const cels = window._adminCels || [];
-      if (!inicio || cels.length === 0) {
-        box.value = 'Selecione uma data inicial com celebrações cadastradas.';
+      const tabWrap = document.getElementById('rel-tabela-wrap');
+      const periodoLbl = document.getElementById('rel-periodo-label');
+      if (!box) return;
+      const { inicio, fim, filtradas } = obterDadosRelatorioSemanal();
+      if (periodoLbl) {
+        periodoLbl.textContent = inicio ? formatarData(inicio) + ' a ' + formatarData(fim) : '—';
+      }
+      if (!inicio || filtradas.length === 0) {
+        box.value = 'Nenhuma celebração ativa encontrada neste período de 7 dias.';
+        if (tabWrap) tabWrap.innerHTML = '<p style="color:var(--ink-secondary); font-size:0.9rem;">Nenhuma celebração ativa encontrada neste período de 7 dias.</p>';
         if (link) link.removeAttribute('href');
         return;
       }
-      const p = inicio.split('-').map(Number);
-      const dtFim = new Date(p[0], p[1] - 1, p[2] + 6, 12, 0, 0);
-      const fim = dtFim.getFullYear() + '-' + String(dtFim.getMonth() + 1).padStart(2, '0') + '-' + String(dtFim.getDate()).padStart(2, '0');
-      const filtradas = cels.filter((c) => c.ativo && c.data >= inicio && c.data <= fim)
-        .sort((a, b) => (a.data + ' ' + a.horario).localeCompare(b.data + ' ' + b.horario));
       const ordens = [
         { valor: 'ANIMAÇÃO', rotulo: 'Animação' },
         { valor: 'PRIMEIRA LEITURA', rotulo: 'Primeira Leitura' },
@@ -789,12 +1038,31 @@
         { valor: 'SEGUNDA LEITURA', rotulo: 'Segunda Leitura' },
         { valor: 'ORAÇÕES', rotulo: 'Orações' },
       ];
+      if (tabWrap) {
+        const rowsHtml = filtradas.map((c) => {
+          const ativas = (c.reservas || []).filter((r) => r.status === 'ATIVA');
+          const cor = obterCorLiturgica(c.data, c.horario);
+          const cols = ordens.map((o) => {
+            const nomes = ativas.filter((r) => String(r.atribuicao || '').toUpperCase() === o.valor).map((r) => escapeHtml(r.nome));
+            return '<td>' + (nomes.length ? nomes.join('<br>') : '—') + '</td>';
+          }).join('');
+          const sem = ativas.filter((r) => !String(r.atribuicao || '').trim()).map((r) => r.nome);
+          const obsSem = sem.length ? '<div style="font-size:0.75rem; color:#8C5E14; margin-top:3px;">A definir: ' + escapeHtml(sem.join(', ')) + '</div>' : '';
+          return (
+            '<tr style="background:' + cor.bg + ';">' +
+              '<td style="border-left:4px solid ' + cor.accent + '; white-space:nowrap;"><strong>' + obterDiaSemanaCurto(c.data) + ' ' + formatarData(c.data).slice(0,5) + '</strong> · ' + formatarHorario(c.horario) + (c.descricao ? '<div style="font-size:0.76rem; color:var(--ink-secondary);">' + escapeHtml(c.descricao) + '</div>' : '') + obsSem + '</td>' +
+              cols +
+            '</tr>'
+          );
+        }).join('');
+        tabWrap.innerHTML = '<table class="report-table"><thead><tr><th>Data / Horário</th><th>Animação</th><th>Primeira Leitura</th><th>Salmo</th><th>Segunda Leitura</th><th>Orações</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>';
+      }
       const linhas = ['*ESCALA DA SEMANA*', 'Período: ' + formatarData(inicio) + ' a ' + formatarData(fim)];
       let ultimaData = '';
       filtradas.forEach((c) => {
         if (c.data !== ultimaData) {
           ultimaData = c.data;
-          linhas.push('', '*' + formatarData(c.data) + '*');
+          linhas.push('', '*' + obterDiaSemanaCurto(c.data).toUpperCase() + ' — ' + formatarData(c.data) + '*');
         }
         linhas.push('*' + formatarHorario(c.horario) + '*' + (c.descricao ? ' (' + c.descricao + ')' : ''));
         const ativas = (c.reservas || []).filter((r) => r.status === 'ATIVA');
@@ -810,6 +1078,90 @@
       const texto = linhas.join('\n');
       box.value = texto;
       if (link) link.href = 'https://wa.me/?text=' + encodeURIComponent(texto);
+    }
+
+    function baixarRelatorioPng() {
+      const { inicio, fim, filtradas } = obterDadosRelatorioSemanal();
+      if (!inicio || filtradas.length === 0) {
+        mostrarAlerta('Não há celebrações ativas neste período para gerar a imagem.');
+        return;
+      }
+      const W = 1400;
+      const headerH = 128;
+      const theadH = 48;
+      const rowH = 62;
+      const footerH = 44;
+      const H = headerH + theadH + filtradas.length * rowH + footerH;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#1B4D3E';
+      ctx.fillRect(0, 0, W, headerH);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 34px Georgia, serif';
+      ctx.fillText('ESCALA DA SEMANA', W / 2, 58);
+      ctx.font = '20px sans-serif';
+      ctx.fillStyle = '#DCE9E3';
+      ctx.fillText(formatarData(inicio) + ' a ' + formatarData(fim), W / 2, 96);
+
+      const colX = [0, 260, 488, 716, 944, 1172, W];
+      const headers = ['DATA / HORÁRIO', 'ANIMAÇÃO', 'PRIMEIRA LEITURA', 'SALMO', 'SEGUNDA LEITURA', 'ORAÇÕES'];
+      const ordens = ['ANIMAÇÃO', 'PRIMEIRA LEITURA', 'SALMO', 'SEGUNDA LEITURA', 'ORAÇÕES'];
+      ctx.fillStyle = '#143B2F';
+      ctx.fillRect(0, headerH, W, theadH);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 14px sans-serif';
+      ctx.textAlign = 'left';
+      headers.forEach((h, i) => ctx.fillText(h, colX[i] + 14, headerH + 30));
+
+      filtradas.forEach((c, idx) => {
+        const y = headerH + theadH + idx * rowH;
+        const cor = obterCorLiturgica(c.data, c.horario);
+        ctx.fillStyle = cor.bg;
+        ctx.fillRect(0, y, W, rowH);
+        ctx.fillStyle = cor.accent;
+        ctx.fillRect(0, y, 6, rowH);
+        ctx.strokeStyle = '#E4E2DC';
+        ctx.beginPath();
+        ctx.moveTo(0, y + rowH);
+        ctx.lineTo(W, y + rowH);
+        ctx.stroke();
+
+        ctx.fillStyle = '#1C2421';
+        ctx.font = 'bold 15px sans-serif';
+        ctx.fillText(obterDiaSemanaCurto(c.data) + ' ' + formatarData(c.data).slice(0,5) + ' · ' + formatarHorario(c.horario), 18, y + 28);
+        if (c.descricao) {
+          ctx.fillStyle = '#59635E';
+          ctx.font = '13px sans-serif';
+          ctx.fillText(String(c.descricao).slice(0, 30), 18, y + 48);
+        }
+
+        const ativas = (c.reservas || []).filter((r) => r.status === 'ATIVA');
+        ordens.forEach((ord, ci) => {
+          const nomes = ativas.filter((r) => String(r.atribuicao || '').toUpperCase() === ord).map((r) => r.nome);
+          ctx.fillStyle = nomes.length ? '#1C2421' : '#8A948F';
+          ctx.font = nomes.length ? '14px sans-serif' : '13px sans-serif';
+          const texto = nomes.length ? nomes.join(', ').slice(0, 26) : '—';
+          ctx.fillText(texto, colX[ci + 1] + 14, y + 36);
+        });
+      });
+
+      ctx.fillStyle = '#59635E';
+      ctx.textAlign = 'center';
+      ctx.font = '14px sans-serif';
+      ctx.fillText('Escala organizada pela Coordenação · Sem exibição de telefones (LGPD)', W / 2, H - 16);
+
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = 'escala_semana_' + inicio + '.png';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      mostrarAlerta('Imagem da escala gerada com sucesso!', 'ok');
     }
 
     async function copiarRelatorioSemanal() {
